@@ -1,0 +1,5 @@
+# Se o domínio apontar para a raiz do projeto (sem poder escolher /public), tudo é roteado para /public
+RewriteEngine On
+RewriteRule ^(config|src|database|storage|cron)(/|$) - [F,L]
+RewriteCond %{REQUEST_URI} !^/public/
+RewriteRule ^(.*)$ public/$1 [L]
