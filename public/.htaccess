@@ -1,16 +1,30 @@
-Options -Indexes
+Options -Indexes -MultiViews
+# A página inicial é o index.html; o index.php é só a API (front controller)
+DirectoryIndex index.html
 RewriteEngine On
+
+# Arquivos ocultos e de configuração nunca são servidos (vale também para acessos diretos a /public/...)
+<FilesMatch "^\.|\.(ini|md|sql|log|py|sh)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
 # Tudo em /api vai para o front controller
 RewriteRule ^api/ index.php [L]
-<FilesMatch "\.(sql|md|log|php)$">
-  # só index.php é executável pelo navegador
-</FilesMatch>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 </IfModule>
 
-# Limites de upload em hospedagens com mod_php (em FastCGI vale o .user.ini)
+# Limites de upload em hospedagens com mod_php (em FastCGI/LiteSpeed vale o .user.ini)
 <IfModule mod_php.c>
   php_value upload_max_filesize 6M
   php_value post_max_size 8M

@@ -9,6 +9,9 @@ Sistema web multi-tenant de finanças para casais. PHP 8.1+ · MySQL/MariaDB · 
 4. Garanta escrita em `storage/`. Em desenvolvimento, use `'env' => 'dev'`: os e-mails ficam em `storage/logs/mail.log`.
 5. Teste local: `php -S localhost:8080 -t public public/index.php`.
 
+## Publicar na Hostinger
+Veja `docs/PUBLICAR-NA-HOSTINGER.md` (passo a passo, cron e solução de problemas).
+
 ## Atualizando de uma versão anterior
 Rode, em ordem, as migrações que faltam no banco existente e substitua os arquivos: `database/migrations/002_phase2.sql` (Fase 2) e `003_phase3.sql` (Fase 3: colunas `purchase_date` e `invoice_payment_id`) `004_phase5.sql` (Fase 5: tabela `goal_contributions` e coluna `debt_payments.transaction_id`) e `005_phase7.sql` (Fase 7: chave do cartão em `installments`). Em banco novo, `schema.sql` já traz tudo.
 

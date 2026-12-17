@@ -14,7 +14,7 @@ async function raw(method, path, body) {
 
 export async function api(method, path, body) {
   let { res, data } = await raw(method, path, body);
-  if (res.status === 419) { await loadSession(); ({ res, data } = await raw(method, path, body)); }   // token renovado
+  if (data.kind === 'csrf') { await loadSession(); ({ res, data } = await raw(method, path, body)); }   // token renovado
   if (data.csrf) csrf = data.csrf;
   if (!res.ok) { const e = new Error(data.error || 'Algo deu errado.'); e.status = res.status; e.fields = Array.isArray(data.fields) ? {} : (data.fields || {}); throw e; }
   return data;

@@ -19,7 +19,7 @@ function cfg(string $k, $d = null) { return $GLOBALS['config'][$k] ?? $d; }
 date_default_timezone_set('America/Recife');
 ini_set('display_errors', cfg('env') === 'dev' ? '1' : '0');
 set_exception_handler(function (Throwable $e) {
-  if ($e instanceof App\Core\HttpError) { App\Core\Response::json(['error' => $e->getMessage(), 'fields' => $e->fields], $e->status); }
+  if ($e instanceof App\Core\HttpError) { App\Core\Response::json(['error' => $e->getMessage(), 'fields' => $e->fields, 'kind' => $e->kind], $e->status); }
   error_log((string)$e);
   App\Core\Response::json(['error' => 'Erro interno. Tente novamente.'], 500);
 });

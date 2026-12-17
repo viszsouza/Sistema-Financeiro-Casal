@@ -1,5 +1,19 @@
-# Se o domínio apontar para a raiz do projeto (sem poder escolher /public), tudo é roteado para /public
+# Finanças a Dois — .htaccess da raiz (public_html)
+# Funciona quando o domínio aponta para a pasta onde o projeto foi enviado (caso da Hostinger):
+# nada além de /public fica acessível pelo navegador.
+Options -Indexes
 RewriteEngine On
-RewriteRule ^(config|src|database|storage|cron)(/|$) - [F,L]
+
+# 1) Força HTTPS (também com proxy/CDN que informe X-Forwarded-Proto)
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2) Nunca expõe código, configuração, banco, uploads, testes e documentação
+RewriteRule ^(config|src|database|storage|cron|tests|docs)(/|$) - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule \.(md|sql|log|ini|py|sh)$ - [F,L]
+
+# 3) Todo o resto vem de /public
 RewriteCond %{REQUEST_URI} !^/public/
 RewriteRule ^(.*)$ public/$1 [L]
